@@ -44,3 +44,4 @@ Data perubahan disimpan di `localStorage` browser yang sedang digunakan. Tombol 
 ## Batasan versi MVP
 
 Ini adalah prototipe sisi-klien untuk meninjau alur dan antarmuka. Kredensial demo tersimpan lokal di browser dan bukan autentikasi aman; jangan gunakan kata sandi ini untuk data produksi. Akses cabang Budi dibatasi pada tampilan data prototipe. Perpanjangan membership berjalan untuk transaksi yang dicatat melalui aplikasi ini; belum ada payment gateway/webhook yang mengirim status pembayaran secara otomatis. Belum ada backend atau database bersama, kontrol akses server, portal member, QR check-in aktif, pengiriman notifikasi, maupun rekonsiliasi keuangan. Data contoh dan angka pada dashboard/laporan bukan data produksi; beberapa KPI ditampilkan sebagai ilustrasi. Integrasi produksi memerlukan backend, skema basis data, autentikasi, kebijakan hak akses per cabang, dan provider eksternal sesuai keputusan bisnis di BRD.
+# GymManagement
