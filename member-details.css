@@ -1,0 +1,69 @@
+.member-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 190px;
+  margin-bottom: 18px;
+  padding: 18px 20px 13px;
+  border-radius: 10px;
+  color: #f7f6ec;
+  background: radial-gradient(ellipse at 90% 10%, #44543d 0, transparent 38%), linear-gradient(130deg, #172019, #26372a 70%, #34432f);
+  box-shadow: 0 9px 22px #1e2b1f2b;
+}
+.member-card::after {
+  position: absolute;
+  right: -50px;
+  bottom: -120px;
+  width: 180px;
+  height: 180px;
+  border: 1px solid #d5bd8627;
+  border-radius: 50%;
+  box-shadow: 0 0 0 18px #d5bd860a, 0 0 0 38px #d5bd8608;
+  content: '';
+}
+.member-card-top, .member-card-brand, .member-card-main, .member-card-meta, .member-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.member-card-brand { justify-content: flex-start; gap: 9px; font: 800 13px Manrope; letter-spacing: 1.3px; }
+.member-card-brand .brand-mark { width: 27px; height: 27px; font-size: 16px; }
+.member-card-brand small { display: block; margin-top: 2px; color: #a8b09f; font: 500 7px 'DM Sans', sans-serif; letter-spacing: 1.7px; }
+.member-card-tag { color: #d8c797; font-size: 8px; letter-spacing: 1.5px; }
+.member-card-main { align-items: flex-end; margin-top: 17px; }
+.member-card-info > small, .member-card-meta small { display: block; color: #abb3a4; font-size: 8px; letter-spacing: 1.1px; }
+.member-card-info > strong { display: block; margin: 3px 0; font: 700 19px Manrope; }
+.member-card-info > span { color: #d6c58f; font-size: 9px; letter-spacing: 1px; }
+.member-card-meta { justify-content: flex-start; gap: 25px; margin-top: 15px; }
+.member-card-meta b { display: block; margin-top: 4px; font-size: 9px; font-weight: 600; }
+.member-card-qr { position: relative; z-index: 1; padding: 5px 5px 3px; border-radius: 5px; background: white; color: #6c7567; text-align: center; }
+.member-qr { display: block; width: 71px; height: 71px; shape-rendering: crispEdges; }
+.member-card-qr small { display: block; margin-top: 2px; font-size: 6px; letter-spacing: .7px; }
+.qr-error { color: #a34b40; font-size: 9px; }
+.member-card-foot { position: relative; z-index: 1; margin-top: 12px; padding-top: 8px; border-top: 1px solid #ffffff25; color: #acb3a5; font-size: 7px; letter-spacing: .7px; }
+.member-info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 15px; }
+.member-info-grid > div { padding: 4px 0; }
+.member-info-grid p:not(.eyebrow) { margin: 0 0 8px; color: #50574d; font-size: 11px; }
+.member-info-grid .eyebrow { margin-bottom: 4px; font-size: 8px; }
+.member-info-grid strong { color: #55784e; }
+.wa-link { border-color: #d4e9da; color: #23834d; }
+.wa-link span { display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: #25d366; color: #fff; font-size: 0; }
+.wa-link span::after { content: '☎'; font-size: 10px; line-height: 1; }
+.modal-actions .wa-link { margin-right: auto; }
+@media (max-width: 520px) {
+  .member-card { min-height: 170px; padding: 15px; }
+  .member-card-info > strong { font-size: 16px; }
+  .member-card-meta { gap: 13px; }
+  .member-qr { width: 61px; height: 61px; }
+  .member-info-grid { grid-template-columns: 1fr; }
+  .modal-actions { flex-wrap: wrap; }
+  .modal-actions .wa-link { margin-right: 0; }
+}
+@media print {
+  body * { visibility: hidden !important; }
+  .modal-backdrop { position: static !important; display: block !important; inset: auto !important; padding: 0 !important; background: transparent !important; }
+  .modal { position: static !important; max-height: none !important; overflow: visible !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .member-card, .member-card * { visibility: visible !important; }
+  .member-card { position: absolute !important; top: 35% !important; left: 50% !important; width: 360px !important; margin: 0 !important; transform: translate(-50%, -50%) !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .modal-head, .member-info-grid, .modal-actions { display: none !important; }
+  @page { size: A4; margin: 0; }
+}
