@@ -800,10 +800,10 @@
       const canCancel = !complete && !cancelled && isPtScheduleBeforeStart(schedule);
       const status = complete ? 'Selesai' : cancelled ? 'Dibatalkan' : 'Terjadwal';
       const actions = complete ? '<span class="badge badge-neutral">Tercatat</span>' : cancelled ? '<span class="badge badge-cancelled">Dibatalkan</span>' : `<div class="pt-schedule-actions"><button class="button button-sm" data-action="log-pt-session" data-id="${esc(schedule.id)}">Catat penggunaan</button>${canCancel ? `<button class="link-button" data-action="cancel-pt-schedule" data-id="${esc(schedule.id)}">Batalkan</button>` : ''}</div>`;
-      return `<tr><td>${dateFmt(schedule.date)}<small style="display:block;color:#92978e;margin-top:3px">${esc(schedule.time)} · ${Number(schedule.duration || 60)} menit</small></td><td><div class="member-cell"><span class="mini-avatar green">${member ? esc(idInitials(member.name)) : 'PT'}</span><span><strong>${member ? esc(member.name) : 'Anggota tidak ditemukan'}</strong><small>${member ? esc(member.id) : esc(schedule.memberId)}</small></span></div></td><td>${esc(schedule.trainer)}</td><td>${esc(schedule.branch)}</td><td><span class="pt-status ${complete ? 'done' : ''} ${cancelled ? 'cancelled' : ''}">${status}</span></td><td>${actions}</td></tr>`;
+      return `<tr><td>${dateFmt(schedule.date)}<small style="display:block;color:#92978e;margin-top:3px">${esc(schedule.time)} · ${ptScheduleSessions(schedule)} sesi</small></td><td><div class="member-cell"><span class="mini-avatar green">${member ? esc(idInitials(member.name)) : 'PT'}</span><span><strong>${member ? esc(member.name) : 'Anggota tidak ditemukan'}</strong><small>${member ? esc(member.id) : esc(schedule.memberId)}</small></span></div></td><td>${esc(schedule.trainer)}</td><td>${esc(schedule.branch)}</td><td><span class="pt-status ${complete ? 'done' : ''} ${cancelled ? 'cancelled' : ''}">${status}</span></td><td>${actions}</td></tr>`;
     }).join('') || '<tr><td colspan="6"><div class="empty-state">Belum ada jadwal PT untuk cabang ini.</div></td></tr>';
     const logRows = logs.map(log => `<tr><td>${esc(log.id)}</td><td>${dateFmt(log.date)}${log.time ? `<small style="display:block;color:#92978e;margin-top:3px">${esc(log.time)}</small>` : ''}</td><td><strong>${esc(log.member)}</strong><small style="display:block;color:#92978e;margin-top:3px">${esc(log.memberId)}</small></td><td>${esc(log.trainer)}</td><td>${esc(log.branch)}</td><td><span class="badge badge-neutral">-${Number(log.sessions || 1)} sesi</span></td></tr>`).join('') || '<tr><td colspan="6"><div class="empty-state">Log penggunaan sesi PT akan tampil di sini.</div></td></tr>';
-    return `${heading('Personal Trainer','Atur jadwal latihan dan catat pemakaian sesi PT anggota.',btn('＋ Jadwalkan PT','add-pt-schedule',true))}<div class="pt-summary">${stat('Sesi PT tersisa',sessionsLeft,'♧','Anggota','di cabang ini')}${stat('Jadwal belum selesai',upcoming,'◷','Sesi','terjadwal')}${stat('Sesi telah digunakan',logged,'✓','Total','log penggunaan')}</div><section class="panel table-panel pt-table"><div class="panel-head"><div><h2 class="panel-title">Jadwal Personal Trainer</h2><p class="panel-subtitle">Tandai penggunaan setelah sesi latihan selesai; sisa sesi anggota akan berkurang satu.</p></div></div><div class="table-wrap"><table><thead><tr><th>TANGGAL & WAKTU</th><th>ANGGOTA</th><th>TRAINER</th><th>CABANG</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>${scheduleRows}</tbody></table></div></section><section class="panel table-panel pt-table" style="margin-top:15px"><div class="panel-head"><div><h2 class="panel-title">Log Penggunaan Sesi PT</h2><p class="panel-subtitle">${logs.length} catatan penggunaan pada cabang yang dipilih</p></div></div><div class="table-wrap"><table><thead><tr><th>ID LOG</th><th>TANGGAL</th><th>ANGGOTA</th><th>TRAINER</th><th>CABANG</th><th>PENGGUNAAN</th></tr></thead><tbody>${logRows}</tbody></table></div></section>`;
+    return `${heading('Personal Trainer','Atur jadwal latihan dan catat pemakaian sesi PT anggota.',btn('＋ Jadwalkan PT','add-pt-schedule',true))}<div class="pt-summary">${stat('Sesi PT tersisa',sessionsLeft,'♧','Anggota','di cabang ini')}${stat('Jadwal belum selesai',upcoming,'◷','Sesi','terjadwal')}${stat('Sesi telah digunakan',logged,'✓','Total','log penggunaan')}</div><section class="panel table-panel pt-table"><div class="panel-head"><div><h2 class="panel-title">Jadwal Personal Trainer</h2><p class="panel-subtitle">Tandai penggunaan setelah sesi latihan selesai; sisa sesi anggota akan berkurang sesuai jumlah sesi yang dijadwalkan.</p></div></div><div class="table-wrap"><table><thead><tr><th>TANGGAL & WAKTU</th><th>ANGGOTA</th><th>TRAINER</th><th>CABANG</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>${scheduleRows}</tbody></table></div></section><section class="panel table-panel pt-table" style="margin-top:15px"><div class="panel-head"><div><h2 class="panel-title">Log Penggunaan Sesi PT</h2><p class="panel-subtitle">${logs.length} catatan penggunaan pada cabang yang dipilih</p></div></div><div class="table-wrap"><table><thead><tr><th>ID LOG</th><th>TANGGAL</th><th>ANGGOTA</th><th>TRAINER</th><th>CABANG</th><th>PENGGUNAAN</th></tr></thead><tbody>${logRows}</tbody></table></div></section>`;
   }
   pages.pt = () => withBranchScope(personalTrainerPage);
 
@@ -1305,14 +1305,16 @@
       const branchOptions = activeBranch === 'Semua cabang' ? permittedBranches() : [activeBranch];
       const initialBranch = branchOptions[0] || '';
       const branchField = `<div class="form-field"><label for="f-branch">Cabang</label><select id="f-branch" name="branch" required>${branchOptions.map(branch => `<option value="${esc(branch)}" ${branch === initialBranch ? 'selected' : ''}>${esc(branch)}</option>`).join('')}</select></div>`;
-      formModal('Jadwalkan sesi Personal Trainer', branchField + linkedSelect('Anggota','member',members,initialBranch,'Tidak ada anggota aktif pada cabang ini', member => `${member.name} · ${member.id}`) + linkedSelect('Personal Trainer','trainer',db.personalTrainers,initialBranch) + field('Tanggal','date',todayISO(),'date') + field('Waktu','time','08:00','time') + field('Durasi (menit)','duration','60','number'), values => {
+      formModal('Jadwalkan sesi Personal Trainer', branchField + linkedSelect('Anggota','member',members,initialBranch,'Tidak ada anggota aktif pada cabang ini', member => `${member.name} · ${member.id}`) + linkedSelect('Personal Trainer','trainer',db.personalTrainers,initialBranch) + field('Tanggal','date',todayISO(),'date') + field('Waktu','time','08:00','time') + `<div class="form-field"><label for="f-sessions">Jumlah sesi</label><input id="f-sessions" name="sessions" type="number" min="1" max="99" step="1" value="1" required /><small>Contoh: 2 sesi dalam satu pertemuan.</small></div>`, values => {
         const memberId = String(values.member).split(' · ').pop();
         const member = db.members.find(item => item.id === memberId);
         const trainer = db.personalTrainers.find(item => item.id === values.trainer && item.branch === values.branch);
         if (!member || member.branch !== values.branch || !branchMatches(member.branch) || !trainer) { showToast('Pilih anggota dan Personal Trainer pada cabang yang sama.'); return; }
-        const balance = reservePtBalance(member, values.date);
-        if (!balance) { showToast('Tidak ada sesi PT yang belum dipesan dan masih berlaku pada tanggal jadwal tersebut.'); return; }
-        db.ptSchedules.unshift({ id: `PTJ-${Date.now()}`, memberId, ptBalanceId: balance.id, trainer: trainer.name, branch: member.branch, date: values.date, time: values.time, duration: Number(values.duration || 60), status: 'Terjadwal' });
+        const sessions = Number(values.sessions);
+        if (!Number.isInteger(sessions) || sessions < 1 || sessions > 99) { showToast('Jumlah sesi harus berupa bilangan bulat antara 1 dan 99.'); return; }
+        const allocations = reservePtBalances(member, values.date, sessions);
+        if (!allocations) { showToast(`Saldo sesi PT ${member.name} tidak cukup untuk menjadwalkan ${sessions} sesi pada tanggal tersebut.`); return; }
+        db.ptSchedules.unshift({ id: `PTJ-${Date.now()}`, memberId, ptBalanceId: allocations[0]?.id || '', ptBalanceAllocations: allocations, trainer: trainer.name, branch: member.branch, date: values.date, time: values.time, sessions, duration: 60, status: 'Terjadwal' });
         showToast('Jadwal PT berhasil ditambahkan.');
       });
       const form = document.getElementById('dataForm');
@@ -1329,11 +1331,13 @@
       if (!branchMatches(schedule.branch)) { showToast('Jadwal ini berada di luar cabang aktif atau akses Anda.'); return; }
       const member = db.members.find(item => item.id === schedule.memberId);
       if (!member) { showToast('Data anggota pada jadwal ini tidak ditemukan.'); return; }
-      const usedBatch = consumePtBalance(member, schedule.ptBalanceId || '', schedule.date || todayISO());
-      if (!usedBatch) { showToast(`${member.name} tidak memiliki sisa sesi PT yang belum kedaluwarsa.`); return; }
+      const usedBatches = consumePtBalanceAllocations(member, schedule);
+      if (!usedBatches) { showToast(`${member.name} tidak memiliki saldo PT yang cukup untuk mencatat ${ptScheduleSessions(schedule)} sesi.`); return; }
       schedule.status = 'Selesai';
-      db.ptLogs.unshift({ id: `PTL-${Date.now()}`, scheduleId: schedule.id, memberId: member.id, member: member.name, trainer: schedule.trainer, branch: schedule.branch, date: todayISO(), time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), sessions: 1, ptBalanceId: usedBatch.id, ptPackageName: usedBatch.packageName, ptExpiresAt: usedBatch.expiresAt || null });
-      renderWithActionToast(`Sesi PT dicatat dari paket ${usedBatch.packageName || 'PT'}. Sisa sesi ${member.name}: ${member.ptSessionsLeft}.`);
+      const sessions = ptScheduleSessions(schedule);
+      const packageNames = [...new Set(usedBatches.map(batch => batch.packageName).filter(Boolean))];
+      db.ptLogs.unshift({ id: `PTL-${Date.now()}`, scheduleId: schedule.id, memberId: member.id, member: member.name, trainer: schedule.trainer, branch: schedule.branch, date: todayISO(), time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), sessions, ptBalanceId: usedBatches[0]?.id || '', ptBalanceAllocations: usedBatches, ptPackageName: packageNames.join(', '), ptExpiresAt: usedBatches[0]?.expiresAt || null });
+      renderWithActionToast(`${sessions} sesi PT dicatat${packageNames.length ? ` dari paket ${packageNames.join(', ')}` : ''}. Sisa sesi ${member.name}: ${member.ptSessionsLeft}.`);
       return;
     }
     if (action === 'cancel-pt-schedule') {
@@ -1341,10 +1345,10 @@
       if (!schedule || schedule.status === 'Selesai' || schedule.status === 'Dibatalkan') { showToast('Sesi PT ini sudah selesai atau dibatalkan.'); return; }
       if (!branchMatches(schedule.branch)) { showToast('Jadwal ini berada di luar cabang aktif atau akses Anda.'); return; }
       if (!isPtScheduleBeforeStart(schedule)) { showToast('Sesi PT hanya dapat dibatalkan sebelum waktu mulai.'); return; }
-      if (!confirm(`Batalkan sesi PT ${schedule.date} pukul ${schedule.time}? Sisa sesi anggota tidak akan berkurang.`)) return;
+      if (!confirm(`Batalkan jadwal PT ${schedule.date} pukul ${schedule.time} untuk ${ptScheduleSessions(schedule)} sesi? Sesi yang ditahan akan tersedia kembali.`)) return;
       schedule.status = 'Dibatalkan';
       schedule.cancelledAt = todayISO();
-      renderWithActionToast('Sesi PT dibatalkan. Sisa sesi anggota tidak berubah.');
+      renderWithActionToast(`${ptScheduleSessions(schedule)} sesi PT dijadwalkan ulang dan saldo sesi tersedia kembali.`);
       return;
     }
     if (action === 'reset-user-password') {

@@ -27,6 +27,11 @@ Bundel statis untuk demo web FORMA. Unggah isi folder ini ke root repository Git
 - Member Only membayar harga visit untuk kelas di cabang mana pun.
 - All In pada satu cabang gratis di cabang akses paket dan membayar visit di cabang lain.
 - All In dengan akses Semua Club gratis di seluruh cabang.
+- Jadwal PT dapat memakai 1–99 sesi dalam satu pertemuan. Sesi yang dipilih dipotong saat penggunaan dicatat; pembatalan jadwal melepaskan sesi yang ditahan.
+
+## Data demo
+
+Aplikasi membuat minimal 100 anggota per cabang dengan status aktif dan kedaluwarsa, serta transaksi dan check-in contoh. Data disimpan di `localStorage` browser masing-masing.
 
 ## Batasan demo
 

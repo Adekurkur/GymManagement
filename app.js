@@ -68,12 +68,37 @@ function addPtBalance(member,pkg,quantity,transaction){
  transaction.ptSessionsAdded=quantity;transaction.ptSessionsExpiresAt=expiresAt;transaction.membershipApplied=true;
  return quantity;
 }
-function reservePtBalance(member,scheduleDate,schedules=db.ptSchedules||[]){
+function ptScheduleSessions(schedule){const count=Number(schedule?.sessions||1);return Number.isInteger(count)&&count>0?count:1}
+function ptScheduleAllocations(schedule){
+ const sessions=ptScheduleSessions(schedule);
+ const rows=Array.isArray(schedule?.ptBalanceAllocations)?schedule.ptBalanceAllocations.filter(item=>item?.id&&Number(item.sessions)>0):[];
+ return rows.length?rows.map(item=>({id:String(item.id),sessions:Number(item.sessions)})):schedule?.ptBalanceId?[{id:String(schedule.ptBalanceId),sessions}]:[];
+}
+function reservePtBalances(member,scheduleDate,quantity=1,schedules=db.ptSchedules||[]){
  syncPtBalance(member);
+ const requested=Number(quantity);
+ if(!Number.isInteger(requested)||requested<1)return null;
  const pending=(schedules||[]).filter(item=>item.memberId===member.id&&item.status==='Terjadwal');
- const unassigned=pending.filter(item=>!item.ptBalanceId).length;
- const reservedByBatch=pending.reduce((counts,item)=>{if(item.ptBalanceId)counts[item.ptBalanceId]=(counts[item.ptBalanceId]||0)+1;return counts},{});
- return (member.ptBalances||[]).filter(batch=>Number(batch.remaining||0)>0&&(!batch.expiresAt||batch.expiresAt>=scheduleDate)).sort((a,b)=>String(a.expiresAt||'9999-12-31').localeCompare(String(b.expiresAt||'9999-12-31'))).find(batch=>Number(batch.remaining||0)-Number(reservedByBatch[batch.id]||0)-unassigned>0)||null;
+ const reservedByBatch={};
+ let unassignedReservations=0;
+ pending.forEach(item=>{
+  const allocations=ptScheduleAllocations(item);
+  if(!allocations.length){unassignedReservations+=ptScheduleSessions(item);return}
+  allocations.forEach(allocation=>{reservedByBatch[allocation.id]=(reservedByBatch[allocation.id]||0)+allocation.sessions});
+ });
+ let unassigned=requested;
+ const allocations=[];
+ const batches=(member.ptBalances||[]).filter(batch=>Number(batch.remaining||0)>0&&(!batch.expiresAt||batch.expiresAt>=scheduleDate)).sort((a,b)=>String(a.expiresAt||'9999-12-31').localeCompare(String(b.expiresAt||'9999-12-31')));
+ for(const batch of batches){
+  const beforeLegacy=Math.max(0,Number(batch.remaining||0)-Number(reservedByBatch[batch.id]||0));
+  const legacyReserved=Math.min(unassignedReservations,beforeLegacy);
+  unassignedReservations-=legacyReserved;
+  const available=beforeLegacy-legacyReserved;
+  const take=Math.min(available,unassigned);
+  if(take>0){allocations.push({id:batch.id,sessions:take});unassigned-=take}
+  if(unassigned===0)break;
+ }
+ return unassigned===0?allocations:null;
 }
 function consumePtBalance(member,balanceId='',scheduleDate=todayISO()){
  syncPtBalance(member);
@@ -82,6 +107,31 @@ function consumePtBalance(member,balanceId='',scheduleDate=todayISO()){
  if(Number(batch.remaining||0)>0){batch.remaining-=1;member.ptSessionsLeft=Math.max(0,Number(member.ptSessionsLeft||0)-1);return batch}
  if(batch.expiresAt&&batch.expiresAt>=scheduleDate&&Number(batch.expiredQuantity||0)>0){batch.expiredQuantity-=1;return batch}
  return false;
+}
+function consumePtBalanceAllocations(member,schedule){
+ syncPtBalance(member);
+ const scheduleDate=schedule.date||todayISO(),sessions=ptScheduleSessions(schedule);
+ let allocations=ptScheduleAllocations(schedule);
+ if(!allocations.length)allocations=reservePtBalances(member,scheduleDate,sessions,(db.ptSchedules||[]).filter(item=>item.id!==schedule.id));
+ if(!allocations||allocations.reduce((sum,item)=>sum+item.sessions,0)!==sessions)return null;
+ const required=new Map();
+ allocations.forEach(item=>required.set(item.id,(required.get(item.id)||0)+item.sessions));
+ const plan=[];
+ for(const [id,count] of required){
+  const batch=(member.ptBalances||[]).find(item=>item.id===id);
+  if(!batch)return null;
+  const expiredAvailable=batch.expiresAt&&batch.expiresAt>=scheduleDate?Number(batch.expiredQuantity||0):0;
+  if(Number(batch.remaining||0)+expiredAvailable<count)return null;
+  plan.push({batch,sessions:count});
+ }
+ return plan.map(({batch,sessions:count})=>{
+  const remaining=Math.max(0,Number(batch.remaining||0));
+  const currentSessions=Math.min(remaining,count);
+  batch.remaining=remaining-currentSessions;
+  if(count>currentSessions)batch.expiredQuantity=Math.max(0,Number(batch.expiredQuantity||0)-(count-currentSessions));
+  member.ptSessionsLeft=Math.max(0,Number(member.ptSessionsLeft||0)-currentSessions);
+  return {id:batch.id,sessions:count,packageName:batch.packageName||'',expiresAt:batch.expiresAt||null};
+ });
 }
 db.members.forEach(member=>syncPtBalance(member));
 function membershipMonths(duration){const m=String(duration||'').match(/(\d+)\s*(bulan|month|tahun|year)/i);if(!m)return 0;const count=Number(m[1]);return /tahun|year/i.test(m[2])?count*12:count}
@@ -107,8 +157,9 @@ function applyMembershipPayment(transaction){
  if(!transaction.membershipKind)return false;
  const months=membershipMonths(pkg.duration);
  if(!months)return false;
- const today=todayISO(),validThrough=member.end&&member.end>=today?member.end:today;
- member.start=member.status==='Aktif'&&member.end>=today?member.start:today;
+ const today=todayISO(),samePackage=member.package===pkg.name,current=member.status==='Aktif'&&member.end>=today;
+ const validThrough=samePackage&&current?member.end:today;
+ member.start=samePackage&&current?member.start:today;
  member.end=addMonths(validThrough,months);
  member.package=pkg.name;
  member.status='Aktif';

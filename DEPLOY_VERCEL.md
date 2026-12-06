@@ -27,4 +27,6 @@ Paket ini menjalankan web app FORMA sebagai situs statis HTML, CSS, dan JavaScri
 - Status pembayaran dan perubahan data demo disimpan di `localStorage` browser; data tidak menjadi database bersama.
 - Kata sandi demo ada di sisi klien. Jangan masukkan data anggota atau kredensial produksi.
 - Akses cabang pada paket menentukan klub dengan kelas gratis: All In cabang tertentu gratis di klub tersebut, All In Semua Club gratis di seluruh klub, dan Member Only membayar per visit.
+- Data demo membuat minimal 100 anggota per cabang beserta transaksi dan check-in contoh; semuanya tersimpan di browser masing-masing.
+- Jadwal PT mendukung 1–99 sesi dalam satu pertemuan. Jumlah dipotong saat penggunaan dicatat, dan sesi yang ditahan dilepas kembali jika jadwal dibatalkan.
 - Aplikasi statis ini ditujukan untuk demo. Operasional live memerlukan backend, database, autentikasi server, dan kontrol akses cabang yang aman.
