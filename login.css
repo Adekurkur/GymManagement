@@ -55,6 +55,7 @@ body.login-mode .page-content { width: 100%; max-width: none; margin: 0; padding
 .demo-access strong { color: #454c40; font-size: 9px; }
 .demo-access small { margin-top: 4px; color: #969b91; font-size: 8px; line-height: 1.4; }
 .demo-access button { padding: 7px 8px; border: 1px solid #dfe5d8; border-radius: 4px; background: white; color: #617552; font-size: 8px; font-weight: 700; white-space: nowrap; }
+.demo-access .demo-access-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 5px; }
 .login-help { margin: 24px 0 0; color: #8d9389; text-align: center; font-size: 10px; }
 .login-help a { color: #657b58; font-weight: 700; text-decoration: none; }
 .login-legal { margin: 32px 0 0; color: #b0b4ac; text-align: center; font-size: 8px; line-height: 1.6; }
@@ -70,4 +71,5 @@ body.login-mode .page-content { width: 100%; max-width: none; margin: 0; padding
   .login-mobile-brand { margin-bottom: 42px; }
   .login-form-wrap > h2 { font-size: 25px; }
   .demo-access { flex-wrap: wrap; }
+  .demo-access .demo-access-actions { flex: 1 0 calc(100% - 38px); justify-content: flex-end; margin-left: 38px; }
 }

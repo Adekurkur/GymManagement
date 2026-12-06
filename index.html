@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261205" />
   <link rel="stylesheet" href="member-details.css" />
   <link rel="stylesheet" href="login.css" />
   <link rel="stylesheet" href="user-management.css" />
@@ -22,11 +22,15 @@
       <nav class="nav-group" aria-label="Navigasi utama">
         <p class="nav-label">MENU UTAMA</p>
         <a href="#dashboard" class="nav-link active" data-page="dashboard"><span>▦</span>Dashboard</a>
+        <p class="nav-label nav-section-label">CRM</p>
+        <a href="#contacts" class="nav-link nav-submenu" data-page="contacts"><span>♧</span>Kontak</a>
+        <a href="#leads" class="nav-link nav-submenu" data-page="leads"><span>◈</span>Leads</a>
         <p class="nav-label nav-section-label">MEMBERSHIP</p>
         <a href="#members" class="nav-link nav-submenu" data-page="members"><span>♙</span>Anggota</a>
         <a href="#checkin" class="nav-link nav-submenu" data-page="checkin"><span>⌗</span>Check-in</a>
         <p class="nav-label nav-section-label">GYM AREA</p>
         <a href="#classes" class="nav-link nav-submenu" data-page="classes"><span>▤</span>Kelas & Jadwal</a>
+        <a href="#class-bookings" class="nav-link nav-submenu" data-page="class-bookings"><span>♙</span>Booking Kelas</a>
         <a href="#pt" class="nav-link nav-submenu" data-page="pt"><span>♧</span>Personal Trainer</a>
         <a href="#personnel" class="nav-link nav-submenu" data-page="personnel"><span>♟</span>Gym Personil</a>
         <p class="nav-label nav-section-label">PENGATURAN</p>
@@ -40,14 +44,14 @@
       <div class="sidebar-bottom"><div class="help-card"><span class="help-icon">✦</span><strong>Butuh bantuan?</strong><p>Tim dukungan kami siap membantu operasional Anda.</p><a href="mailto:halo@forma.example">Hubungi dukungan <span>↗</span></a></div><button class="nav-link logout-link" data-action="logout"><span>↪</span>Keluar</button><div class="user-profile"><div class="avatar avatar-gold" id="profileInitials">RA</div><div><strong id="profileName">Raka Aditya</strong><small id="profileRole">Administrator</small></div><button class="more-button" aria-label="Menu profil">···</button></div></div>
     </aside>
     <main class="main-area">
-      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button><div class="breadcrumbs"><span>Workspace</span><span class="slash">/</span><strong id="crumbPage">Dashboard</strong></div><div class="top-actions"><label class="search-box"><span>⌕</span><input id="globalSearch" placeholder="Cari anggota, transaksi..." aria-label="Cari" /><kbd>⌘ K</kbd></label><button class="icon-button notification-button" aria-label="Notifikasi">♧<i></i></button><div class="top-avatar" id="topUserInitials">RA</div></div></header>
+      <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Buka menu">☰</button><div class="breadcrumbs"><span>Workspace</span><span class="slash">/</span><strong id="crumbPage">Dashboard</strong></div><div class="top-actions"><label class="search-box"><span>⌕</span><input id="globalSearch" placeholder="Cari kontak, leads, anggota, transaksi..." aria-label="Cari" /><kbd>⌘ K</kbd></label><button class="icon-button notification-button" aria-label="Notifikasi">♧<i></i></button><div class="top-avatar" id="topUserInitials">RA</div></div></header>
       <section class="page-content" id="pageContent"></section>
       <footer class="footer"><span>© 2026 FORMA Fitness Club</span><span>Gym management, made simple.</span></footer>
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><p class="eyebrow" id="modalEyebrow">FORM</p><h2 id="modalTitle">Tambah data</h2></div><button class="icon-button" id="closeModal" aria-label="Tutup">×</button></div><div id="modalBody"></div></section></div>
-  <script src="app.js"></script>
-  <script src="features.js"></script>
+  <script src="app.js?v=20261205-pt-expiry-qr-class-visit"></script>
+  <script src="features.js?v=20261205-pt-expiry-qr-class-visit"></script>
 </body>
 </html>

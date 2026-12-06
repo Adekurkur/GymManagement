@@ -1,47 +1,33 @@
-# FORMA — Gym Management
+# FORMA Gym Management — Paket GitHub dan Vercel
 
-MVP aplikasi web untuk operasional gym multi-cabang, dibuat dari BRD Gym Management System.
+Bundel statis untuk demo web FORMA. Unggah isi folder ini ke root repository GitHub, lalu impor repository tersebut di Vercel.
 
-## Menjalankan aplikasi
+## Deploy melalui GitHub dan Vercel
 
-Jalankan server lokal dari folder proyek:
+1. Unggah atau commit seluruh isi folder ini ke repository GitHub.
+2. Di Vercel, pilih **Add New → Project**, lalu impor repository tersebut.
+3. Gunakan Framework Preset **Other**, tanpa Build Command, dan Output Directory `.`.
+4. Deploy sebagai Preview terlebih dahulu. Setelah ditinjau, promosikan deployment ke Production.
 
-```bash
-python3 -m http.server 8000 --bind 127.0.0.1
-```
+`vercel.json` sudah mengatur preset dan output directory. Aplikasi tidak memerlukan instalasi dependensi atau database untuk demo.
 
-Lalu buka <http://127.0.0.1:8000/index.html> di browser. Jangan membuka file `index.html` langsung; beberapa browser memblokir akses lokal tersebut. Untuk menghentikan server, tekan **Ctrl+C** di terminal. Masuk menggunakan **ID pengguna atau email** dan kata sandi. Klik **Isi Budi** untuk mengisi akun Branch Manager, atau **Isi akun demo** untuk Owner. Untuk keluar, gunakan tombol **Keluar** di menu kiri. Aplikasi ini tidak memerlukan instalasi paket. Untuk pengalaman terbaik, gunakan Chrome, Edge, Firefox, atau Safari versi terbaru.
+## Akun demo web
 
-## Akun demo
+| Pengguna | ID | Kata sandi |
+|---|---|---|
+| Raka Aditya (Owner) | `USR-001` | `forma123` |
+| Budi Santoso (Branch Manager) | `USR-002` | `budi123` |
+| Ayu Lestari (Finance) | `USR-003` | `finance123` |
+| Maya Sari (Personal Trainer) | `USR-004` | `trainer123` |
+| Administrator | `USR-005` | `forma123` |
+| Staff Demo | `USR-006` | `staff123` |
 
-| Pengguna | ID | Kata sandi | Akses cabang |
-|---|---|---|---|
-| Raka Aditya (Owner) | `USR-001` | `forma123` | Semua cabang |
-| Budi Santoso (Branch Manager) | `USR-002` | `budi123` | Senopati |
-| Ayu Lestari (Finance) | `USR-003` | `finance123` | Semua cabang |
-| Maya Sari (Personal Trainer) | `USR-004` | `trainer123` | Kemang |
-| Administrator | `USR-005` | `forma123` | Semua cabang |
+## Aturan paket kelas
 
-Role Admin (Owner, Super Admin, Administrator, dan Admin Cabang) memakai kata sandi demo bersama `forma123`. Pengguna non-Admin memiliki kata sandi demo masing-masing.
+- Member Only membayar harga visit untuk kelas di cabang mana pun.
+- All In pada satu cabang gratis di cabang akses paket dan membayar visit di cabang lain.
+- All In dengan akses Semua Club gratis di seluruh cabang.
 
-## Fitur yang tersedia
+## Batasan demo
 
-- Dashboard ringkasan anggota, pendapatan, kehadiran, dan aktivitas.
-- Pengguna & Akses: tambah, ubah, atau hapus akun; tetapkan role; dan batasi tiap akun ke satu, beberapa, atau semua cabang. Penugasan tersimpan lokal; pembatasan data yang aman perlu ditegakkan oleh backend.
-- Manajemen anggota: tambah, cari, filter status, dan lihat detail.
-- Filter anggota menurut cabang, tautan WhatsApp sekali klik, dan kartu member dengan QR ID anggota yang siap dicetak.
-- Sisa sesi personal training ditampilkan di tabel anggota dan bertambah setelah pembayaran paket sesi PT dicatat lunas.
-- Daftar paket membership: tambah dan ubah paket.
-- Jadwal kelas: tambah kelas dan catat booking peserta.
-- Check-in anggota manual.
-- Pencatatan transaksi dan ekspor data CSV. Saat pembayaran membership dicatat **Lunas**, sistem otomatis mengaktifkan atau memperpanjang masa aktif sesuai durasi paket. Jika masih **Menunggu**, admin dapat memilih **Tandai lunas** setelah pembayaran diterima; masa aktif baru diperbarui pada saat itu.
-- Ringkasan cabang serta laporan operasional.
-- Pengaturan nama gym dan pemulihan data contoh.
-- Tata letak responsif untuk desktop dan ponsel.
-
-Data perubahan disimpan di `localStorage` browser yang sedang digunakan. Tombol **Pulihkan data contoh** mengembalikan dataset awal dan menghapus perubahan lokal untuk aplikasi ini di browser tersebut.
-
-## Batasan versi MVP
-
-Ini adalah prototipe sisi-klien untuk meninjau alur dan antarmuka. Kredensial demo tersimpan lokal di browser dan bukan autentikasi aman; jangan gunakan kata sandi ini untuk data produksi. Akses cabang Budi dibatasi pada tampilan data prototipe. Perpanjangan membership berjalan untuk transaksi yang dicatat melalui aplikasi ini; belum ada payment gateway/webhook yang mengirim status pembayaran secara otomatis. Belum ada backend atau database bersama, kontrol akses server, portal member, QR check-in aktif, pengiriman notifikasi, maupun rekonsiliasi keuangan. Data contoh dan angka pada dashboard/laporan bukan data produksi; beberapa KPI ditampilkan sebagai ilustrasi. Integrasi produksi memerlukan backend, skema basis data, autentikasi, kebijakan hak akses per cabang, dan provider eksternal sesuai keputusan bisnis di BRD.
-# GymManagement
+Ini adalah aplikasi sisi klien. Data disimpan di `localStorage` masing-masing browser dan tidak dibagikan antar pengguna. Kredensial demo berada di sisi klien. Akses cabang belum ditegakkan oleh server. Gunakan paket ini untuk demo dan peninjauan UI, bukan untuk menyimpan data anggota produksi. Untuk data live, aplikasi memerlukan backend, database, autentikasi server, dan kontrol akses yang aman.
